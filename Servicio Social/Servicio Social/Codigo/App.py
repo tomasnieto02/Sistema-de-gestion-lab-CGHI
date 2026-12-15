@@ -1,6 +1,11 @@
 from PIL import Image, ImageTk
 from tkinter import simpledialog
+from tkinter import messagebox
 import tkinter as tk
+import socket
+import csv
+import os
+
 
 class LoginWindow(tk.Tk):
     def __init__(self):
@@ -20,6 +25,16 @@ class LoginWindow(tk.Tk):
         self.FotoUsuario = self.FotoUsuario.resize((200, 200))  # Redimensionar si es necesario
         self.SobrePoner = ImageTk.PhotoImage(self.FotoUsuario)
         self.canvas.create_image(160, 50, image=self.SobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        # Cargar logotipo de facultad de ingenieria
+        self.LogoFI = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\FILogo.png")
+        self.LogoFI = self.LogoFI.resize((100, 100)) # Redimensionar si es necesario
+        self.SobrePonerFI = ImageTk.PhotoImage(self.LogoFI)
+        self.canvas.create_image(360, 50, image=self.SobrePonerFI, anchor="nw") # Posicionar imagen superpuesta
+        # Cargar logotipo de UNAM
+        self.LogoUNAM = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\UNAM Logo.png")
+        self.LogoUNAM = self.LogoUNAM.resize((100, 100)) # Redimensionar si es necesario
+        self.SobrePonerUNAM = ImageTk.PhotoImage(self.LogoUNAM)
+        self.canvas.create_image(50, 50, image=self.SobrePonerUNAM, anchor="nw") # Posicionar imagen superpuesta
         # Insertar texto=Administrador, en el Canvas
         texto_Admin = "Administrador"
         self.canvas.create_text(118, 250, anchor="nw", text=texto_Admin, fill="white", font=("Helvetica", 35))
@@ -53,20 +68,25 @@ class LoginWindow(tk.Tk):
         self.resizable(False, False) 
 
     def menuPerfil(self):
-        # Ocultar la ventana principal
-        self.withdraw()
-
+        
         username = self.username_input.get()  # Obtener texto del campo de entrada
         password = self.password_input.get()  # Obtener texto del campo de entrada
-        # Agregar tu lógica de inicio de sesión aquí
-        # Por ahora, solo imprimir
+        # Lógica de inicio de sesión aquí
         if username == 'admin' and password == 'admin':
             print("Login successful")
+            self.username_input.delete(0, "end")
+            self.password_input.delete(0, "end")
+            self.withdraw() #Oculta la pantalla principal
         else:
             print("Login failed")
+            messagebox.showerror("Error de acceso", "Usuario o contraseña incorrectos.")
+            self.username_input.delete(0, "end")
+            self.password_input.delete(0, "end")
+            return
 
         VentanaMenu = tk.Toplevel(self)
         VentanaMenu.title("Perfil")
+        
         # Cargar la imagen de fondo para la nueva ventana
         new_bg_image = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\FondoPerfil.png")  # Reemplaza con la ruta de tu imagen
         new_bg_photo = ImageTk.PhotoImage(new_bg_image)
@@ -140,9 +160,11 @@ class LoginWindow(tk.Tk):
         texto_Perfil = "Su Perfil"
         new_canvas.create_text(150, 30, anchor="nw", text=texto_Perfil, fill="white", font=("Helvetica", 40))
 
-        texto_IconoNombre = new_canvas.create_text(280, 140, anchor="nw", text="Nombre", fill="white", font=("Helvetica", 18))
+        texto_IconoNombre = new_canvas.create_text(280, 140, anchor="nw", text=os.getlogin(), fill="white", font=("Helvetica", 18))
 
-        texto_IconoNodo = new_canvas.create_text(280, 190, anchor="nw", text="Nodo", fill="white", font=("Helvetica", 18))
+        host = socket.gethostname()
+        IPAddr = socket.gethostbyname(host)
+        texto_IconoNodo = new_canvas.create_text(280, 190, anchor="nw", text=IPAddr, fill="white", font=("Helvetica", 18))
 
         texto_CreaUsuario = new_canvas.create_text(120, 325, anchor="nw", text="Crear Usuario Nuevo", fill="black", font=("Helvetica", 18))
 
