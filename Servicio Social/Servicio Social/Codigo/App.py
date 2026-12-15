@@ -3,162 +3,164 @@ from tkinter import simpledialog
 from tkinter import messagebox
 import tkinter as tk
 import socket
-import csv
 import os
 
+# Ruta base de la carpeta de imagenes
+BASE_IMG = r"C:\Users\Toman\Desktop\Sistema gestion\Servicio Social\Servicio Social\Codigo\imagenes"
 
-class LoginWindow(tk.Tk):
+
+class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title('Login')
-        
-        # Cargar la imagen y usarla como fondo
-        self.bg_image = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\Inicio.png")  # Reemplaza con la ruta de tu imagen
-        self.bg_photo = ImageTk.PhotoImage(self.bg_image)
+        self.title("Sistema de Gestión")
+        self.resizable(False, False)
 
-        # Crear un Canvas y colocar la imagen de fondo en él
-        self.canvas = tk.Canvas(self, width=self.bg_image.width, height=self.bg_image.height)
+        # Contenedor principal dentro de la única ventana
+        contenedor = tk.Frame(self)
+        contenedor.pack(fill="both", expand=True)
+        contenedor.grid_rowconfigure(0, weight=1)
+        contenedor.grid_columnconfigure(0, weight=1)
+
+        # Creacion de frames
+        self.frames = {}
+        for VistaClase in (LoginFrame, PerfilFrame):
+            frame = VistaClase(parent=contenedor, controller=self)
+            self.frames[VistaClase.__name__] = frame
+            frame.grid(row=0, column=0, sticky="nsew")
+
+        self.mostrar_vista("LoginFrame")
+
+    def mostrar_vista(self, nombre_vista):
+        frame = self.frames[nombre_vista]
+        # Ajusta la ventana al tamaño del fondo de la pantalla activa
+        self.geometry(f"{frame.ancho}x{frame.alto}")
+        frame.tkraise()
+
+
+class LoginFrame(tk.Frame):
+    def __init__(self, parent, controller):
+        super().__init__(parent)
+        self.controller = controller
+
+        # Fondo de inicio
+        bg_image = Image.open(os.path.join(BASE_IMG, "Inicio", "Inicio.png"))
+        self.ancho = bg_image.width
+        self.alto = bg_image.height
+        self.bg_photo = ImageTk.PhotoImage(bg_image)
+
+        self.canvas = tk.Canvas(self, width=self.ancho, height=self.alto)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
-        # Cargar una segunda imagen para superponerla
-        self.FotoUsuario = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\FotoUsuario.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        self.FotoUsuario = self.FotoUsuario.resize((200, 200))  # Redimensionar si es necesario
-        self.SobrePoner = ImageTk.PhotoImage(self.FotoUsuario)
-        self.canvas.create_image(160, 50, image=self.SobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
-        # Cargar logotipo de facultad de ingenieria
-        self.LogoFI = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\FILogo.png")
-        self.LogoFI = self.LogoFI.resize((100, 100)) # Redimensionar si es necesario
-        self.SobrePonerFI = ImageTk.PhotoImage(self.LogoFI)
-        self.canvas.create_image(360, 50, image=self.SobrePonerFI, anchor="nw") # Posicionar imagen superpuesta
-        # Cargar logotipo de UNAM
-        self.LogoUNAM = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\UNAM Logo.png")
-        self.LogoUNAM = self.LogoUNAM.resize((100, 100)) # Redimensionar si es necesario
-        self.SobrePonerUNAM = ImageTk.PhotoImage(self.LogoUNAM)
-        self.canvas.create_image(50, 50, image=self.SobrePonerUNAM, anchor="nw") # Posicionar imagen superpuesta
-        # Insertar texto=Administrador, en el Canvas
-        texto_Admin = "Administrador"
-        self.canvas.create_text(118, 250, anchor="nw", text=texto_Admin, fill="white", font=("Helvetica", 35))
-        # Insertar texto=Laboratorio de computacion grafica, en el Canvas
-        texto_lab = "Laboratorio de Computación Grafica"
-        self.canvas.create_text(100, 310, anchor="nw", text=texto_lab, fill="white", font=("Helvetica", 15))
-        # Insertar texto=Nombre, en el Canvas
-        texto_Nombre = "Nombre"
-        self.canvas.create_text(100, 350, anchor="nw", text=texto_Nombre, fill="white", font=("Helvetica", 15))
-        # Insertar texto=Contraseña, en el Canvas
-        texto_Contra = "Contraseña"
-        self.canvas.create_text(100, 430, anchor="nw", text=texto_Contra, fill="white", font=("Helvetica", 15))
-        # Crear campos de entrada para el nombre de usuario y la contraseña
-        self.username_input = tk.Entry(self, width=24, font=("Helvetica", 15))  # Cambia el tamaño de la fuente según sea necesario
-        self.canvas.create_window(100, 385, anchor="nw", window=self.username_input,width=320, height=40)  # Reemplaza con la posición deseada
 
-        self.password_input = tk.Entry(self, font=("Helvetica", 15), show="*")  # Cambia el tamaño de la fuente según sea necesario
-        self.canvas.create_window(100, 470, anchor="nw", window=self.password_input,width=320, height=40)  # Reemplaza con la posición deseada
+        # Imágenes superpuestas (guardadas en self para que no se borren)
+        foto_usuario = Image.open(os.path.join(BASE_IMG, "Inicio", "FotoUsuario.png")).resize((200, 200))
+        self.SobrePoner = ImageTk.PhotoImage(foto_usuario)
+        self.canvas.create_image(160, 50, image=self.SobrePoner, anchor="nw")
 
-        # Cargar una imagen y usarla como botón
-        self.button_image = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Inicio\\BotonInicio.png")  # Reemplaza con la ruta de tu imagen
-        self.button_image = self.button_image.resize((200, 50))  # Redimensionar la imagen a 150x50 píxeles
-        self.button_photo = ImageTk.PhotoImage(self.button_image)
-        self.login_button = tk.Button(self, image=self.button_photo, command=self.menuPerfil, borderwidth=0, highlightthickness=0)
-        self.canvas.create_window(160, 540, anchor="nw", window=self.login_button)  # Reemplaza con la posición deseada
-        
-        # Establecer el tamaño de la ventana al tamaño de la imagen
-        self.geometry(f"{self.bg_image.width}x{self.bg_image.height}")
+        logo_fi = Image.open(os.path.join(BASE_IMG, "Inicio", "FILogo.png")).resize((100, 100))
+        self.SobrePonerFI = ImageTk.PhotoImage(logo_fi)
+        self.canvas.create_image(360, 50, image=self.SobrePonerFI, anchor="nw")
 
-        # Evitar que la ventana sea redimensionable
-        self.resizable(False, False) 
+        logo_unam = Image.open(os.path.join(BASE_IMG, "Inicio", "UNAM Logo.png")).resize((100, 100))
+        self.SobrePonerUNAM = ImageTk.PhotoImage(logo_unam)
+        self.canvas.create_image(50, 50, image=self.SobrePonerUNAM, anchor="nw")
+
+        # Textos en el Canvas
+        self.canvas.create_text(118, 250, anchor="nw", text="Administrador", fill="white", font=("Helvetica", 35))
+        self.canvas.create_text(100, 310, anchor="nw", text="Laboratorio de Computación Grafica", fill="white", font=("Helvetica", 15))
+        self.canvas.create_text(100, 350, anchor="nw", text="Nombre", fill="white", font=("Helvetica", 15))
+        self.canvas.create_text(100, 430, anchor="nw", text="Contraseña", fill="white", font=("Helvetica", 15))
+
+        # Entradas de usuario y contraseña
+        self.username_input = tk.Entry(self, width=24, font=("Helvetica", 15))
+        self.canvas.create_window(100, 385, anchor="nw", window=self.username_input, width=320, height=40)
+
+        self.password_input = tk.Entry(self, font=("Helvetica", 15), show="*")
+        self.canvas.create_window(100, 470, anchor="nw", window=self.password_input, width=320, height=40)
+
+        # Botón de iniciar sesión
+        button_image = Image.open(os.path.join(BASE_IMG, "Inicio", "BotonInicio.png")).resize((200, 50))
+        self.button_photo = ImageTk.PhotoImage(button_image)
+        self.login_button = tk.Button(
+            self,
+            image=self.button_photo,
+            command=self.menuPerfil,
+            borderwidth=0,
+            highlightthickness=0,
+        )
+        self.canvas.create_window(160, 540, anchor="nw", window=self.login_button)
 
     def menuPerfil(self):
-        
-        username = self.username_input.get()  # Obtener texto del campo de entrada
-        password = self.password_input.get()  # Obtener texto del campo de entrada
-        # Lógica de inicio de sesión aquí
-        if username == 'admin' and password == 'admin':
+        username = self.username_input.get().strip()
+        password = self.password_input.get()
+
+        if username == "admin" and password == "admin":
             print("Login successful")
             self.username_input.delete(0, "end")
             self.password_input.delete(0, "end")
-            self.withdraw() #Oculta la pantalla principal
+            # Cambia a PerfilFrame en la misma ventana
+            self.controller.mostrar_vista("PerfilFrame")
         else:
             print("Login failed")
             messagebox.showerror("Error de acceso", "Usuario o contraseña incorrectos.")
             self.username_input.delete(0, "end")
             self.password_input.delete(0, "end")
-            return
 
-        VentanaMenu = tk.Toplevel(self)
-        VentanaMenu.title("Perfil")
-        
-        # Cargar la imagen de fondo para la nueva ventana
-        new_bg_image = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\FondoPerfil.png")  # Reemplaza con la ruta de tu imagen
-        new_bg_photo = ImageTk.PhotoImage(new_bg_image)
 
-        # Crear un Canvas y colocar la imagen de fondo en la nueva ventana
-        new_canvas = tk.Canvas(VentanaMenu, width=new_bg_image.width, height=new_bg_image.height)
+class PerfilFrame(tk.Frame):
+    def __init__(self, parent, controller):
+        super().__init__(parent)
+        self.controller = controller
+
+        # Fondo de perfil
+        new_bg_image = Image.open(os.path.join(BASE_IMG, "Menu", "FondoPerfil.png"))
+        self.ancho = new_bg_image.width
+        self.alto = new_bg_image.height
+        self.bg_photo = ImageTk.PhotoImage(new_bg_image)
+
+        new_canvas = tk.Canvas(self, width=self.ancho, height=self.alto)
         new_canvas.pack(fill="both", expand=True)
-        new_canvas.create_image(0, 0, image=new_bg_photo, anchor="nw")
-        
-        # Foto de Perfil
-        FotoUsuario2 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\FotoUsuario.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        FotoUsuarioSobrePoner2 = ImageTk.PhotoImage(FotoUsuario2)
-        new_canvas.create_image(40, 115, image=FotoUsuarioSobrePoner2, anchor="nw")  # Posicionar la imagen superpuesta
+        new_canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
 
-        # Icono Nombre
-        IconoNombre = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoNombre.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoNombreSobrePoner = ImageTk.PhotoImage(IconoNombre)
-        new_canvas.create_image(250, 140, image=IconoNombreSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        # Imágenes del menú (guardadas en self para mantener referencia)
+        self.FotoUsuarioSobrePoner2 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "FotoUsuario.png")))
+        new_canvas.create_image(40, 115, image=self.FotoUsuarioSobrePoner2, anchor="nw")
 
-        # Icono Nodo
-        IconoNodo = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoNodo.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoNodoSobrePoner = ImageTk.PhotoImage(IconoNodo)
-        new_canvas.create_image(248, 190, image=IconoNodoSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoNombreSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoNombre.png")))
+        new_canvas.create_image(250, 140, image=self.IconoNombreSobrePoner, anchor="nw")
 
-        # Icono Editar
-        IconoEditar = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoEditar.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoEditarSobrePoner = ImageTk.PhotoImage(IconoEditar)
-        new_canvas.create_image(248, 240, image=IconoEditarSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoNodoSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoNodo.png")))
+        new_canvas.create_image(248, 190, image=self.IconoNodoSobrePoner, anchor="nw")
 
-        # Cuadro Nuevo Usuario
-        CuadroOpcion0 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\CuadroOpcion.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        CuadroOpcionSobrePoner0 = ImageTk.PhotoImage(CuadroOpcion0)
-        new_canvas.create_image(30, 310, image=CuadroOpcionSobrePoner0, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoEditarSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoEditar.png")))
+        new_canvas.create_image(248, 240, image=self.IconoEditarSobrePoner, anchor="nw")
 
-        # Icono Nuevo Usuario
-        IconoCrearUsuario = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoCrearUsuario.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoCrearUsuarioSobrePoner = ImageTk.PhotoImage(IconoCrearUsuario)
-        new_canvas.create_image(55, 315, image=IconoCrearUsuarioSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.CuadroOpcionSobrePoner0 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "CuadroOpcion.png")))
+        new_canvas.create_image(30, 310, image=self.CuadroOpcionSobrePoner0, anchor="nw")
 
-        # Cuadro Borrar Usuario
-        CuadroOpcion1 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\CuadroOpcion.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        CuadroOpcionSobrePoner1 = ImageTk.PhotoImage(CuadroOpcion1)
-        new_canvas.create_image(30, 390, image=CuadroOpcionSobrePoner1, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoCrearUsuarioSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoCrearUsuario.png")))
+        new_canvas.create_image(55, 315, image=self.IconoCrearUsuarioSobrePoner, anchor="nw")
 
-        # Icono Borrar Usuario
-        IconoBorrarUsuario = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoBorrarUsuario.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoCrearBorrarSobrePoner = ImageTk.PhotoImage(IconoBorrarUsuario)
-        new_canvas.create_image(55, 395, image=IconoCrearBorrarSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.CuadroOpcionSobrePoner1 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "CuadroOpcion.png")))
+        new_canvas.create_image(30, 390, image=self.CuadroOpcionSobrePoner1, anchor="nw")
 
-        # Cuadro Administrar Usuario
-        CuadroOpcion2 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\CuadroOpcion.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        CuadroOpcionSobrePoner2 = ImageTk.PhotoImage(CuadroOpcion2)
-        new_canvas.create_image(30, 470, image=CuadroOpcionSobrePoner2, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoCrearBorrarSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoBorrarUsuario.png")))
+        new_canvas.create_image(55, 395, image=self.IconoCrearBorrarSobrePoner, anchor="nw")
 
-        # Icono Administrar Usuario
-        IconoAdminUsuario = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoAdminUsuario.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoAdminUsuarioSobrePoner = ImageTk.PhotoImage(IconoAdminUsuario)
-        new_canvas.create_image(55, 475, image=IconoAdminUsuarioSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.CuadroOpcionSobrePoner2 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "CuadroOpcion.png")))
+        new_canvas.create_image(30, 470, image=self.CuadroOpcionSobrePoner2, anchor="nw")
 
-        # Cuadro Administrar Programa
-        CuadroOpcion3 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\CuadroOpcion.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        CuadroOpcionSobrePoner3 = ImageTk.PhotoImage(CuadroOpcion3)
-        new_canvas.create_image(30, 550, image=CuadroOpcionSobrePoner3, anchor="nw")  # Posicionar la imagen superpuesta
+        self.IconoAdminUsuarioSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoAdminUsuario.png")))
+        new_canvas.create_image(55, 475, image=self.IconoAdminUsuarioSobrePoner, anchor="nw")
 
-        # Icono Administrar Programa
-        IconoAdminPro = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\IconoAdminPro.png")  # Reemplaza con la ruta de tu imagen superpuesta
-        IconoAdminProSobrePoner = ImageTk.PhotoImage(IconoAdminPro)
-        new_canvas.create_image(55, 555, image=IconoAdminProSobrePoner, anchor="nw")  # Posicionar la imagen superpuesta
+        self.CuadroOpcionSobrePoner3 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "CuadroOpcion.png")))
+        new_canvas.create_image(30, 550, image=self.CuadroOpcionSobrePoner3, anchor="nw")
 
-        # Insertar texto=Su Perfil, en el Canvas
-        texto_Perfil = "Su Perfil"
-        new_canvas.create_text(150, 30, anchor="nw", text=texto_Perfil, fill="white", font=("Helvetica", 40))
+        self.IconoAdminProSobrePoner = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "IconoAdminPro.png")))
+        new_canvas.create_image(55, 555, image=self.IconoAdminProSobrePoner, anchor="nw")
+
+        # Textos del perfil
+        new_canvas.create_text(150, 30, anchor="nw", text="Su Perfil", fill="white", font=("Helvetica", 40))
 
         texto_IconoNombre = new_canvas.create_text(280, 140, anchor="nw", text=os.getlogin(), fill="white", font=("Helvetica", 18))
 
@@ -166,73 +168,52 @@ class LoginWindow(tk.Tk):
         IPAddr = socket.gethostbyname(host)
         texto_IconoNodo = new_canvas.create_text(280, 190, anchor="nw", text=IPAddr, fill="white", font=("Helvetica", 18))
 
-        texto_CreaUsuario = new_canvas.create_text(120, 325, anchor="nw", text="Crear Usuario Nuevo", fill="black", font=("Helvetica", 18))
+        new_canvas.create_text(120, 325, anchor="nw", text="Crear Usuario Nuevo", fill="black", font=("Helvetica", 18))
+        new_canvas.create_text(120, 405, anchor="nw", text="Borrar Usuario", fill="black", font=("Helvetica", 18))
+        new_canvas.create_text(120, 485, anchor="nw", text="Administrar Usuario", fill="black", font=("Helvetica", 18))
+        new_canvas.create_text(120, 565, anchor="nw", text="Administrar Programas", fill="black", font=("Helvetica", 18))
 
-        texto_BorrarUsuario = new_canvas.create_text(120, 405, anchor="nw", text="Borrar Usuario", fill="black", font=("Helvetica", 18))
+        # Botón Salir (regresa a LoginFrame en la misma ventana)
+        self.botonImagen = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "BotonSalir.png")))
+        botonSalir = tk.Button(
+            self,
+            image=self.botonImagen,
+            command=self.cerrar_sesion,
+            borderwidth=0,
+            highlightthickness=0,
+        )
+        new_canvas.create_window(160, 630, anchor="nw", window=botonSalir)
 
-        texto_AdminUsuario = new_canvas.create_text(120, 485, anchor="nw", text="Administrar Usuario", fill="black", font=("Helvetica", 18))
+        # Flechas
+        self.flechaImagen0 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "Flecha.png")))
+        self.flechaImagen1 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "Flecha.png")))
+        self.flechaImagen2 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "Flecha.png")))
+        self.flechaImagen3 = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "Flecha.png")))
 
-        texto_AdminPrograma = new_canvas.create_text(120, 565, anchor="nw", text="Administrar Programas", fill="black", font=("Helvetica", 18))
+        for y_pos, img in ((320, self.flechaImagen0), (400, self.flechaImagen1), (480, self.flechaImagen2), (560, self.flechaImagen3)):
+            flecha_btn = tk.Button(
+                self,
+                image=img,
+                command=self.cerrar_sesion,
+                borderwidth=0,
+                highlightthickness=0,
+            )
+            new_canvas.create_window(410, y_pos, anchor="nw", window=flecha_btn)
 
-        # Boton Salir
-        botonFondo = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\BotonSalir.png")  # Reemplaza con la ruta de tu imagen
-        botonImagen = ImageTk.PhotoImage(botonFondo)
-        botonSalir = tk.Button(VentanaMenu, image=botonImagen, command=lambda: self.close_new_window(VentanaMenu), borderwidth=0, highlightthickness=0)
-        new_canvas.create_window(160, 630, anchor="nw", window=botonSalir)  # Reemplaza con la posición deseada
-
-        # Flecha->Crear Nuevo Usuario
-        flechaFondo0 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\Flecha.png")  # Reemplaza con la ruta de tu imagen
-        flechaImagen0 = ImageTk.PhotoImage(flechaFondo0)
-        flechaBoton0 = tk.Button(VentanaMenu, image=flechaImagen0, command=lambda: self.close_new_window(VentanaMenu), borderwidth=0, highlightthickness=0)
-        new_canvas.create_window(410, 320, anchor="nw", window=flechaBoton0)  # Reemplaza con la posición deseada
-
-        # Flecha->Borrar Usuario
-        flechaFondo1 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\Flecha.png")  # Reemplaza con la ruta de tu imagen
-        flechaImagen1 = ImageTk.PhotoImage(flechaFondo1)
-        flechaBoton1 = tk.Button(VentanaMenu, image=flechaImagen1, command=lambda: self.close_new_window(VentanaMenu), borderwidth=0, highlightthickness=0)
-        new_canvas.create_window(410, 400, anchor="nw", window=flechaBoton1)  # Reemplaza con la posición deseada
-
-        # Flecha->Administrar Usuario
-        flechaFondo2 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\Flecha.png")  # Reemplaza con la ruta de tu imagen
-        flechaImagen2 = ImageTk.PhotoImage(flechaFondo2)
-        flechaBoton2 = tk.Button(VentanaMenu, image=flechaImagen2, command=lambda: self.close_new_window(VentanaMenu), borderwidth=0, highlightthickness=0)
-        new_canvas.create_window(410, 480, anchor="nw", window=flechaBoton2)  # Reemplaza con la posición deseada
-
-        # Flecha->Administrar Programa
-        flechaFondo3 = Image.open("C:\\Users\\Toman\\Desktop\\Sistema gestion\\Servicio Social\\Servicio Social\\Codigo\\imagenes\\Menu\\Flecha.png")  # Reemplaza con la ruta de tu imagen
-        flechaImagen3 = ImageTk.PhotoImage(flechaFondo3)
-        flechaBoton3 = tk.Button(VentanaMenu, image=flechaImagen3, command=lambda: self.close_new_window(VentanaMenu), borderwidth=0, highlightthickness=0)
-        new_canvas.create_window(410, 560, anchor="nw", window=flechaBoton3)  # Reemplaza con la posición deseada
-
-        # Crear un botón "transparente"
-        boton_transparente = tk.Button(VentanaMenu, text="Editar", fg='white', bd=0, highlightthickness=0, font=("Helvetica", 18),command=lambda: self.editar_label(new_canvas, texto_IconoNombre,texto_IconoNodo))
-        boton_transparente.configure(bg="#%02x%02x%02x" % (71,181,190))  # Configurar el fondo del botón como el color de fondo de la ventana
+        # Botón Editar
+        boton_transparente = tk.Button(
+            self,
+            text="Editar",
+            fg="white",
+            bd=0,
+            highlightthickness=0,
+            font=("Helvetica", 18),
+            command=lambda: self.editar_label(new_canvas, texto_IconoNombre, texto_IconoNodo),
+        )
+        boton_transparente.configure(bg="#%02x%02x%02x" % (71, 181, 190))
         boton_transparente.place(x=280, y=230)
 
-        # Mantener una referencia a las imágenes para evitar que sean eliminadas por el recolector de basura
-        VentanaMenu.bg_photo = new_bg_photo
-        VentanaMenu.FotoUsuarioSobrePoner2 = FotoUsuarioSobrePoner2
-        VentanaMenu.IconoNombreSobrePoner=IconoNombreSobrePoner
-        VentanaMenu.IconoNodoSobrePoner=IconoNodoSobrePoner
-        VentanaMenu.IconoEditarSobrePoner=IconoEditarSobrePoner
-        VentanaMenu.CuadroOpcionSobrePoner0=CuadroOpcionSobrePoner0
-        VentanaMenu.CuadroOpcionSobrePoner1=CuadroOpcionSobrePoner1
-        VentanaMenu.CuadroOpcionSobrePoner2=CuadroOpcionSobrePoner2
-        VentanaMenu.CuadroOpcionSobrePoner3=CuadroOpcionSobrePoner3
-        VentanaMenu.IconoCrearUsuarioSobrePoner=IconoCrearUsuarioSobrePoner
-        VentanaMenu.IconoCrearBorrarSobrePoner=IconoCrearBorrarSobrePoner
-        VentanaMenu.IconoAdminUsuarioSobrePoner=IconoAdminUsuarioSobrePoner
-        VentanaMenu.IconoAdminProSobrePoner=IconoAdminProSobrePoner
-        VentanaMenu.botonImagen = botonImagen
-        VentanaMenu.flechaImagen0=flechaImagen0
-        VentanaMenu.flechaImagen1=flechaImagen1
-        VentanaMenu.flechaImagen2=flechaImagen2
-        VentanaMenu.flechaImagen3=flechaImagen3
-        # Evitar que la ventana sea redimensionable
-        VentanaMenu.resizable(False, False)
-    
-    def editar_label(self, canvas, nombre,nodo):
-        print("hola")
+    def editar_label(self, canvas, nombre, nodo):
         nuevo_Nombre = simpledialog.askstring("Editar texto", "Ingrese el nuevo nombre:")
         if nuevo_Nombre:
             canvas.itemconfig(nombre, text=nuevo_Nombre)
@@ -240,12 +221,22 @@ class LoginWindow(tk.Tk):
         if nuevo_Contra:
             canvas.itemconfig(nodo, text=nuevo_Contra)
 
-    def close_new_window(self, new_window):
-        # Destruir la nueva ventana
-        new_window.destroy()
-        # Volver a mostrar la ventana principal
-        self.deiconify()
+    def cerrar_sesion(self):
+        self.controller.mostrar_vista("LoginFrame")
 
-if __name__ == '__main__':
-    window = LoginWindow()
-    window.mainloop()
+
+class CrearUsuarioFrame(tk.Frame):
+    pass
+
+class BorrarUsuarioFrame(tk.Frame):
+    pass
+
+class AdminUsuarioFrame(tk.Frame):
+    pass
+
+class AdminProgramFrame(tk.Frame):
+    pass
+
+if __name__ == "__main__":
+    app = App()
+    app.mainloop()
