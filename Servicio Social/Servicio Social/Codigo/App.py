@@ -23,7 +23,7 @@ class App(tk.Tk):
 
         # Creacion de frames
         self.frames = {}
-        for VistaClase in (LoginFrame, PerfilFrame):
+        for VistaClase in (LoginFrame, PerfilFrame, CrearUsuarioFrame):
             frame = VistaClase(parent=contenedor, controller=self)
             self.frames[VistaClase.__name__] = frame
             frame.grid(row=0, column=0, sticky="nsew")
@@ -194,7 +194,7 @@ class PerfilFrame(tk.Frame):
             flecha_btn = tk.Button(
                 self,
                 image=img,
-                command=self.cerrar_sesion,
+                command=lambda: self.controller.mostrar_vista("CrearUsuarioFrame"),
                 borderwidth=0,
                 highlightthickness=0,
             )
@@ -226,7 +226,68 @@ class PerfilFrame(tk.Frame):
 
 
 class CrearUsuarioFrame(tk.Frame):
-    pass
+    def __init__(self, parent, controller):
+        super().__init__(parent)
+        self.controller = controller
+
+        # Fondo del menu
+        new_bg_image = Image.open(os.path.join(BASE_IMG, "Menu", "MenuBg.png"))
+        self.ancho = new_bg_image.width
+        self.alto = new_bg_image.height
+        self.bg_photo = ImageTk.PhotoImage(new_bg_image)
+
+        new_canvas = tk.Canvas(self, width=self.ancho, height=self.alto)
+        new_canvas.pack(fill="both", expand=True)
+        new_canvas.create_image(0, 0, image=self.bg_photo, anchor="nw")
+
+        self.BarraSobreponer = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "BarraHor.png")))
+        new_canvas.create_image(161, 110, image=self.BarraSobreponer, anchor="nw")
+
+        # Texto
+        new_canvas.create_text(33, 40, anchor="nw", text="Creación de Usuario", fill="white", font=("Helvetica", 33))
+        new_canvas.create_text(70, 140, anchor="nw", text="Nombre", fill="white", font=("Helvetica", 16))
+        new_canvas.create_text(70, 238, anchor="nw", text="Nodo", fill="white", font=("Helvetica", 16))
+        new_canvas.create_text(70, 336, anchor="nw", text="Contraseña", fill="white", font=("Helvetica", 16))
+        new_canvas.create_text(70, 434, anchor="nw", text="Confirmar contraseña", fill="white", font=("Helvetica", 16))
+
+        # Cajas de entrada de usuario
+        self.name_input = tk.Entry(self, width=24, font=("Helvetica", 15))
+        new_canvas.create_window(80, 178, anchor="nw", window=self.name_input, width=320, height=40)
+
+        self.node_input = tk.Entry(self, width=24, font=("Helvetica", 15))
+        new_canvas.create_window(80, 276, anchor="nw", window=self.node_input, width=320, height=40)
+
+        self.password_input = tk.Entry(self, width=24, font=("Helvetica", 15), show="*")
+        new_canvas.create_window(80, 374, anchor="nw", window=self.password_input, width=320, height=40)
+
+        self.passwordconf_input = tk.Entry(self, width=24, font=("Helvetica", 15), show="*")
+        new_canvas.create_window(80, 472, anchor="nw", window=self.passwordconf_input, width=320, height=40)
+
+        # Boton salir
+        self.BotonSalirImagen = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "BotonSalir.png")))
+        botonSalir = tk.Button(
+            self,
+            image=self.BotonSalirImagen,
+            command=lambda: self.controller.mostrar_vista("PerfilFrame"),
+            borderwidth=0,
+            highlightthickness=0,
+        )
+        new_canvas.create_window(60, 600, anchor="nw", window=botonSalir)
+
+        # Boton crear
+        self.BotonCrearImagen = ImageTk.PhotoImage(Image.open(os.path.join(BASE_IMG, "Menu", "BotonCrear.png")))
+        botonCrear = tk.Button(
+            self,
+            image=self.BotonCrearImagen,
+            command=lambda: self.controller.mostrar_vista("PerfilFrame"),
+            borderwidth=0,
+            highlightthickness=0,
+        )
+        new_canvas.create_window(299, 600, anchor="nw", window=botonCrear)
+
+
+
+
 
 class BorrarUsuarioFrame(tk.Frame):
     pass
